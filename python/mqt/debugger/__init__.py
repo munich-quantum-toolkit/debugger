@@ -10,8 +10,9 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
+
 from . import check, dap
-from ._version import version as __version__
 from .pydebugger import (
     CompilationSettings,
     Complex,
@@ -29,6 +30,8 @@ from .pydebugger import (
     create_ddsim_simulation_state,
     destroy_ddsim_simulation_state,
 )
+
+__version__ = version("mqt-debugger")
 
 __all__ = [
     "CompilationSettings",
