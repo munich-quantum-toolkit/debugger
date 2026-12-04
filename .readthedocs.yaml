@@ -1,8 +1,5 @@
 version: 2
 
-formats:
-  - htmlzip
-
 sphinx:
   configuration: docs/conf.py
 
@@ -10,18 +7,7 @@ build:
   os: ubuntu-26.04
   tools:
     python: "3.14"
-  apt_packages:
-    - cmake
-    - doxygen
   jobs:
-    pre_build:
-      # Build the C++ API docs before Sphinx starts
-      - cd docs && doxygen
-      - cd docs && mkdir -p api/cpp && uv run --no-sync --no-dev breathe-apidoc -o api/cpp -m -f -g namespace doxygen/xml/
-
-python:
-  install:
-    - method: uv
-      command: sync
-      groups:
-        - docs
+    post_checkout:
+      # Cancel native builds until the project switches to upload-only hosting.
+      - exit 183

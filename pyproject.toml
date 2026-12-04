@@ -11,12 +11,14 @@ build-backend = "scikit_build_core.build"
 requires = [
   "nanobind~=3.1.0",
   "scikit-build-core>=1.1",
-  "vcs-versioning>=2.3",
 ]
 
 
 [project]
 name = "mqt-debugger"
+version = "1.3.1.dev0"
+import-names = [ "mqt.debugger" ]
+import-namespaces = [ "mqt" ]
 description = "A quantum circuit debugging tool"
 readme = "README.md"
 keywords = [ "dap", "debugging", "design-automation", "MQT", "quantum-computing", "verification" ]
@@ -44,7 +46,6 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Quantum Computing",
   "Typing :: Typed",
 ]
-dynamic = [ "import-names", "import-namespaces", "version" ]
 dependencies = [
   "nanobind-backend>=1",
 ]
@@ -83,7 +84,7 @@ mqt-debugger-check = "mqt.debugger.check.runtime_check:main"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
-  "nox>=2025.11.12",
+  "mqt-nox~=1.0.2",
 ]
 test = [
   "numpy>=2.1",
@@ -92,7 +93,6 @@ test = [
   "pytest>=9.0.1",
   "pytest-console-scripts>=1.4.1",
   "pytest-cov>=7.1",
-  "pytest-sugar>=1.1.1",
   "pytest-xdist>=3.8",
   "qiskit>=2.1,<3",
   "scipy>=1.13.1",
@@ -119,7 +119,6 @@ build = [
   "cmake>=4.4.1",
   "nanobind~=3.1.0",
   "scikit-build-core>=1.1",
-  "vcs-versioning>=2.3",
 ]
 
 
@@ -145,7 +144,6 @@ BUILD_MQT_DEBUGGER_APP = "OFF"
 version = ">=1.10"
 
 [tool.scikit-build.sdist]
-include = [ "python/mqt/debugger/_version.py" ]
 exclude = [
   "**/.github",
   "**/doc",
@@ -182,7 +180,7 @@ wheel.py-api = "cp315t"
 required-version = ">=0.13.4"
 cache-keys = [
   { file = "pyproject.toml" },
-  { git = { commit = true, tags = true } },
+  { git = { commit = true } },
   { file = "bindings/**/*.cpp" },
 ]
 
@@ -297,7 +295,6 @@ PC170 = "We do not use rST files anymore"
 
 
 [tool.check-sdist]
-sdist-only = [ "python/mqt/debugger/_version.py" ]
 git-only = [
   "docs/*",
   "test/*",
@@ -344,8 +341,6 @@ strict = true
 testpaths = [ "test/python" ]
 
 
-[tool.coverage]
-
 [tool.coverage.run]
 source = [ "mqt.debugger" ]
 parallel = true
@@ -355,17 +350,12 @@ disable_warnings = [
 core = "sysmon"
 
 [tool.coverage.report]
+precision = 1
 exclude_also = [
   '\.\.\.',
   "if TYPE_CHECKING:",
   "raise AssertionError",
   "raise NotImplementedError",
 ]
-
-
-[[tool.dynamic-metadata]]
-provider = "vcs_versioning"
-
-
-[tool.vcs-versioning]
-write_to = "python/mqt/debugger/_version.py"
+skip_empty = true
+show_missing = true

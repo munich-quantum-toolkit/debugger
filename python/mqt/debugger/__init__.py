@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 from . import check, dap
-from ._version import version as __version__
 from .pydebugger import (
     CompilationSettings,
     Complex,
@@ -44,7 +43,6 @@ __all__ = [
     "Variable",
     "VariableType",
     "VariableValue",
-    "__version__",
     "check",
     "create_ddsim_simulation_state",
     "dap",
