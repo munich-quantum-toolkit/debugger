@@ -98,8 +98,8 @@ private:
                    std::string_view response);
 
   /**
-   * @brief Print the persistent help bar. Four rows: F-key shortcuts and
-   * descriptions on the first two, single-letter aliases on the last two.
+   * @brief Print the persistent help bar. Three rows: the title, the F-key
+   * shortcuts, and the single-letter commands.
    */
   void printHelpBar();
 
