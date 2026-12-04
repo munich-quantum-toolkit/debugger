@@ -127,7 +127,8 @@ The screen is split into three areas:
 2. The source code with line numbers, the current instruction highlighted, and
    any breakpoints marked on the gutter.
 3. An amplitudes table at the bottom that lists all basis states of the current
-   simulation state with their complex amplitudes.
+   simulation state with their complex amplitudes. For more than three qubits,
+   the table is hidden; use the {code}`state` command instead.
 
 <p align="center">
   <img src="_static/cli_app.png" width="90%"

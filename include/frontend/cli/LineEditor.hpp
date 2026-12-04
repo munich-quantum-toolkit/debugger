@@ -31,8 +31,10 @@ namespace mqt::debugger {
  * The editor is agnostic to whether the underlying streams are backed by a
  * real terminal (in raw mode) or by in-memory buffers used from tests.
  * It parses the common CSI escape sequences (`Left`, `Right`, `Ctrl+Left`,
- * `Ctrl+Right`, `Home`, `End`, `Delete`, `Up`, `Down`) and handles `Backspace`
- * and `Ctrl+U`.
+ * `Ctrl+Right`, `Home`, `End`, `Delete`, `Up`, `Down`) and handles `Backspace`,
+ * `Ctrl+U`, and `Ctrl+D` (on an empty line, end of input).
+ * Other CSI sequences, such as function keys, can be bound to commands with
+ * `bindKey`.
  * An in-memory history is available via `Up`/`Down` after entries are added
  * with `addToHistory`.
  *

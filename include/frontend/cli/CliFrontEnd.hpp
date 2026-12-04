@@ -76,13 +76,13 @@ private:
   /**
    * @brief 1-based line numbers that currently carry a breakpoint.
    *
-   * Used to paint their gutter numbers on a red background in the source view.
+   * Used to mark their gutter numbers in the source view.
    */
   std::set<size_t> breakpointLines;
 
   /**
    * @brief Print one full screen:
-   * - help table,
+   * - help bar,
    * - source code,
    * - amplitudes table,
    * - assertion warning (if any), and
@@ -118,14 +118,12 @@ private:
    * @brief Print the current state as a two-row table: bitstrings on top,
    * their amplitudes on the bottom.
    *
-   * Layout matches the persistent help bar: labels in a white brand-style
-   * chip, bitstring values in light-blue chips (F-keys row style), amplitude
-   * values in dark-blue chips (letters row style). Each column width is the
-   * wider of the bitstring and its amplitude string, so both rows align.
+   * Layout matches the persistent help bar. Each column width is the wider of
+   * the bitstring and its amplitude string, so both rows align.
    *
-   * When the qubit count exceeds what fits in a single row, the table is
-   * skipped and a one-line notice pointing to the `state` command is
-   * printed instead.
+   * When the qubit count exceeds `MAX_AMPLITUDES_VIEW_QUBITS`, the table is
+   * skipped and a one-line notice pointing to the `state` command is printed
+   * instead.
    *
    * @param state The simulation state to query for amplitudes.
    */

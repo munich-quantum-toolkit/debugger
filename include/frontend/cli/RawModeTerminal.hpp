@@ -28,11 +28,10 @@ namespace mqt::debugger {
  * On Windows, disables line input, echo input, and processed input on the
  * console handle, and enables both virtual-terminal input (so arrow keys
  * arrive as CSI escape sequences) and virtual-terminal output processing
- * (so ANSI escape sequences emitted by the program are honoured).
+ * (so ANSI escape sequences emitted by the program are honored).
  *
- * Output processing (line-ending conversion) is left untouched, so the rest
- * of the program can keep using `std::cout` with a newline without emitting
- * a carriage return.
+ * Output processing (line-ending conversion) is left untouched, so a newline
+ * written to `std::cout` still moves the cursor to the start of the next line.
  *
  * If stdin is not attached to a real terminal (e.g., redirected from a file
  * or a pipe), construction is a no-op and destruction restores nothing.
