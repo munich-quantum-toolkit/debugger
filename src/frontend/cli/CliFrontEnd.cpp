@@ -145,12 +145,12 @@ void CliFrontEnd::run(const char* code, SimulationState* state) {
 
   const RawModeTerminal rawMode;
   LineEditor editor{std::cin, std::cout, "$ "};
-  editor.bindKey("15~", "run");       // F5
-  editor.bindKey("17~", "step");      // F6
-  editor.bindKey("18~", "step over"); // F7
-  editor.bindKey("20~", "run back");  // F9
-  editor.bindKey("21~", "back");      // F10
-  editor.bindKey("23~", "back over"); // F11
+  editor.bindKey("15~", "run");         // F5
+  editor.bindKey("17~", "step");        // F6
+  editor.bindKey("18~", "step over");   // F7
+  editor.bindKey("15;2~", "run back");  // Shift+F5
+  editor.bindKey("17;2~", "back");      // Shift+F6
+  editor.bindKey("18;2~", "back over"); // Shift+F7
 
   std::string command;
   std::string response;
@@ -357,8 +357,8 @@ void CliFrontEnd::suggestUpdatedAssertions(SimulationState* state) {
 void CliFrontEnd::printHelpBar() {
   using Cell = std::pair<std::string_view, std::string_view>;
   const std::vector<Cell> row1 = {
-      {"F5", "Run"},      {"F6", "Step"},  {"F7", "Step over"},
-      {"F9", "Run back"}, {"F10", "Back"}, {"F11", "Back over"},
+      {"F5", "Run"},        {"F6", "Step"},   {"F7", "Step over"},
+      {"S-F5", "Run back"}, {"S-F6", "Back"}, {"S-F7", "Back over"},
       {"q", "Quit"},
   };
   const std::vector<Cell> row2 = {

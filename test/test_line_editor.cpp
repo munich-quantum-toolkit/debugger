@@ -245,6 +245,16 @@ TEST(LineEditorTest, BoundKeyReplacesTypedBuffer) {
   EXPECT_EQ(editor.readLine(), "run");
 }
 
+TEST(LineEditorTest, BoundKeyWithModifierIsDistinctFromPlainKey) {
+  // Shift+F5 is CSI 15;2~; it must fire its own binding, not the F5 one.
+  std::stringstream input("\x1b[15;2~");
+  std::stringstream output;
+  LineEditor editor{input, output, DEFAULT_PROMPT};
+  editor.bindKey("15~", "run");
+  editor.bindKey("15;2~", "run back");
+  EXPECT_EQ(editor.readLine(), "run back");
+}
+
 TEST(LineEditorTest, UnboundCsiSequenceIsIgnored) {
   // F1 (CSI 11~) has no binding, so the editor keeps waiting;
   // the "hi\n" that follows is what actually terminates the line.
