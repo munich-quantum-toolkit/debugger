@@ -332,7 +332,7 @@ void LineEditor::handleEscape(ReadLineState& state) const {
   }
 }
 
-std::optional<std::string> LineEditor::readLine() const {
+std::optional<std::string> LineEditor::readLine() {
   output << prompt;
   output.flush();
 

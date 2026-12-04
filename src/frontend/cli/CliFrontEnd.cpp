@@ -343,7 +343,7 @@ void CliFrontEnd::suggestUpdatedAssertions(SimulationState* state) {
 
   state->resetSimulation(state);
 
-  const LineEditor confirmEditor{std::cin, std::cout, "Accept? [y/n]: "};
+  LineEditor confirmEditor{std::cin, std::cout, "Accept? [y/n]: "};
   const auto reply = confirmEditor.readLine();
   const std::string command = reply.value_or("");
 

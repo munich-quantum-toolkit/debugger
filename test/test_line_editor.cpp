@@ -39,7 +39,7 @@ readLineWith(const std::string& inputBytes,
              std::string_view prompt = DEFAULT_PROMPT) {
   std::stringstream input(inputBytes);
   std::stringstream output;
-  const LineEditor editor{input, output, prompt};
+  LineEditor editor{input, output, prompt};
   return editor.readLine();
 }
 
@@ -52,7 +52,7 @@ readLineWith(const std::string& inputBytes,
 TEST(LineEditorTest, WritesPromptToOutput) {
   std::stringstream input("hello\n");
   std::stringstream output;
-  const LineEditor editor{input, output, DEFAULT_PROMPT};
+  LineEditor editor{input, output, DEFAULT_PROMPT};
   static_cast<void>(editor.readLine());
   EXPECT_TRUE(output.str().starts_with(DEFAULT_PROMPT));
 }
@@ -80,7 +80,7 @@ TEST(LineEditorTest, ReadsPlainLineTerminatedByCarriageReturn) {
 TEST(LineEditorTest, CrlfIsConsumedAsSingleEnterAcrossReadLineCalls) {
   std::stringstream input("first\r\nsecond\n");
   std::stringstream output;
-  const LineEditor editor{input, output, DEFAULT_PROMPT};
+  LineEditor editor{input, output, DEFAULT_PROMPT};
   EXPECT_EQ(editor.readLine(), "first");
   EXPECT_EQ(editor.readLine(), "second");
 }
@@ -112,7 +112,7 @@ TEST(LineEditorTest, CtrlDOnEmptyBufferReturnsNullopt) {
   // nullopt.
   std::stringstream input("\x04run\n");
   std::stringstream output;
-  const LineEditor editor{input, output, DEFAULT_PROMPT};
+  LineEditor editor{input, output, DEFAULT_PROMPT};
   EXPECT_EQ(editor.readLine(), std::nullopt);
   EXPECT_EQ(editor.readLine(), "run");
 }

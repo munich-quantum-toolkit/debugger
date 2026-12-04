@@ -65,7 +65,7 @@ public:
    * optional holding an empty string means the user pressed Enter on an empty
    * buffer.
    */
-  [[nodiscard]] std::optional<std::string> readLine() const;
+  [[nodiscard]] std::optional<std::string> readLine();
 
   /**
    * @brief Add a line to the in-memory history, accessible via `Up`/`Down`.
@@ -141,11 +141,11 @@ private:
 
   /// `true` if the last `readLine` returned because a bound key fired rather
   /// than because the user pressed Enter on a typed line.
-  mutable bool lastBound{false};
+  bool lastBound{false};
 
   /// `true` if the last `readLine` returned on a `\r`, so the next call must
   /// silently drop one leading `\n` to consume a CRLF pair as one Enter.
-  mutable bool lastWasCR{false};
+  bool lastWasCR{false};
 };
 
 } // namespace mqt::debugger
