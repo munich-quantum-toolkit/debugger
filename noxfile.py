@@ -18,12 +18,8 @@
 
 from __future__ import annotations
 
-import shutil
-from pathlib import Path
-
 import mqt.nox
 import nox
-from mqt.nox import utils
 
 nox.needs_version = ">=2026.10.20"
 nox.options.default_venv_backend = "uv"
@@ -61,28 +57,7 @@ def docs(session: nox.Session) -> None:
 
     Use "--non-interactive" to avoid serving. Pass "-b linkcheck" to check links.
     """
-    utils.install(session, build_isolation=False, groups=["docs"])
-    # build the C++ API docs using doxygen
-    with session.chdir("docs"):
-        if shutil.which("doxygen") is None:
-            session.error("doxygen is required to build the C++ API docs")
-
-        Path("_build/doxygen").mkdir(parents=True, exist_ok=True)
-        session.run("doxygen", "Doxyfile", external=True)
-        Path("api/cpp").mkdir(parents=True, exist_ok=True)
-        session.run(
-            "breathe-apidoc",
-            "-o",
-            "api/cpp",
-            "-m",
-            "-f",
-            "-g",
-            "namespace",
-            "doxygen/xml/",
-            external=True,
-        )
-
-    utils.run_sphinx(session)
+    mqt.nox.docs(session, build_isolation=False)
 
 
 @nox.session(reuse_venv=True)
