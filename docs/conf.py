@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-import sys
 from importlib import metadata
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -59,6 +58,9 @@ extensions = [
     "sphinxcontrib.bibtex",
     "sphinxext.opengraph",
 ]
+
+# Run the Markdown build after HTML so it can reuse the generated C++ API files.
+llms_txt_build_parallel = False
 
 source_suffix = [".rst", ".md"]
 
@@ -137,7 +139,7 @@ napoleon_google_docstring = True
 napoleon_numpy_docstring = False
 
 
-breathe_projects = {"mqt-debugger": "doxygen/xml"}
+breathe_projects = {"mqt-debugger": "_build/doxygen/xml"}
 breathe_default_project = "mqt-debugger"
 
 # -- Options for HTML output -------------------------------------------------
@@ -155,7 +157,7 @@ html_theme_options = {
 
 
 def build_cpp_api(app: Sphinx) -> None:
-    """Generate the Doxygen XML and Breathe pages.
+    """Generate the C++ API reference files.
 
     Raises:
         FileNotFoundError: If Doxygen is missing from PATH.
@@ -172,11 +174,6 @@ def build_cpp_api(app: Sphinx) -> None:
     xml = breathe_projects[breathe_default_project]
     (source / xml).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([doxygen, "Doxyfile"], cwd=source, check=True)  # ruff: ignore[subprocess-without-shell-equals-true]
-    subprocess.run(  # ruff: ignore[subprocess-without-shell-equals-true]
-        [sys.executable, "-m", "breathe.apidoc", "-o", "api/cpp", "-m", "-f", "-g", "namespace", xml],
-        cwd=source,
-        check=True,
-    )
 
 
 def setup(app: Sphinx) -> None:
