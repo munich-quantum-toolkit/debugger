@@ -10,7 +10,10 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from importlib import metadata
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pybtex.plugin
@@ -20,6 +23,7 @@ from pybtex.style.template import field, href
 if TYPE_CHECKING:
     from pybtex.database import Entry
     from pybtex.richtext import HRef
+    from sphinx.application import Sphinx
 
 
 try:
@@ -55,11 +59,15 @@ extensions = [
     "sphinxext.opengraph",
 ]
 
+# Run the Markdown build after HTML so it can reuse the generated C++ API files.
+llms_txt_build_parallel = False
+
 source_suffix = [".rst", ".md"]
 
 exclude_patterns = [
     "_build",
-    "**.ipynb_checkpoints",
+    ".ipynb_checkpoints",
+    "**/.ipynb_checkpoints",
     "**.jupyter_cache",
     "**jupyter_execute",
     "Thumbs.db",
@@ -74,12 +82,12 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
     "qiskit": ("https://docs.quantum.ibm.com/api/qiskit", None),
-    "mqt": ("https://mqt.readthedocs.io/en/stable", None),
-    "core": ("https://mqt.readthedocs.io/projects/core/en/stable", None),
-    "ddsim": ("https://mqt.readthedocs.io/projects/ddsim/en/stable", None),
-    "qmap": ("https://mqt.readthedocs.io/projects/qmap/en/stable", None),
-    "qcec": ("https://mqt.readthedocs.io/projects/qcec/en/stable", None),
-    "syrec": ("https://mqt.readthedocs.io/projects/syrec/en/stable", None),
+    "mqt": ("https://mqt.readthedocs.io/stable", None),
+    "core": ("https://mqt.readthedocs.io/projects/core/stable", None),
+    "ddsim": ("https://mqt.readthedocs.io/projects/ddsim/stable", None),
+    "qmap": ("https://mqt.readthedocs.io/projects/qmap/stable", None),
+    "qcec": ("https://mqt.readthedocs.io/projects/qcec/stable", None),
+    "syrec": ("https://mqt.readthedocs.io/projects/syrec/stable", None),
 }
 
 myst_enable_extensions = [
@@ -131,7 +139,7 @@ napoleon_google_docstring = True
 napoleon_numpy_docstring = False
 
 
-breathe_projects = {"mqt-debugger": "doxygen/xml"}
+breathe_projects = {"mqt-debugger": "_build/doxygen/xml"}
 breathe_default_project = "mqt-debugger"
 
 # -- Options for HTML output -------------------------------------------------
@@ -146,3 +154,28 @@ html_theme_options = {
     "source_directory": "docs/",
     "navigation_with_keys": True,
 }
+
+
+def build_cpp_api(app: Sphinx) -> None:
+    """Generate the C++ API reference files.
+
+    Raises:
+        FileNotFoundError: If Doxygen is missing from PATH.
+    """
+    if app.tags.has("sphinx_llm_markdown"):
+        return
+
+    doxygen = shutil.which("doxygen")
+    if doxygen is None:
+        msg = "Doxygen is required to build the C++ API reference"
+        raise FileNotFoundError(msg)
+
+    source = Path(app.srcdir)
+    xml = breathe_projects[breathe_default_project]
+    (source / xml).parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([doxygen, "Doxyfile"], cwd=source, check=True)  # ruff: ignore[subprocess-without-shell-equals-true]
+
+
+def setup(app: Sphinx) -> None:
+    """Generate the C++ API alongside the Sphinx site."""
+    app.connect("builder-inited", build_cpp_api)
