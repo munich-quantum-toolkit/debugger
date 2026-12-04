@@ -23,8 +23,9 @@ namespace mqt::debugger {
  * @brief RAII guard that puts the terminal into raw input mode for its
  * lifetime and restores the previous mode on destruction.
  *
- * On POSIX, disables `ICANON` and `ECHO` on stdin so keystrokes reach the
- * program immediately, one byte at a time, without local echo.
+ * On POSIX, disables `ICANON`, `ECHO`, and `ISIG` on stdin so keystrokes,
+ * including `Ctrl+C` and `Ctrl+Z`, reach the program immediately, one byte at a
+ * time, without local echo.
  * On Windows, disables line input, echo input, and processed input on the
  * console handle, and enables both virtual-terminal input (so arrow keys
  * arrive as CSI escape sequences) and virtual-terminal output processing

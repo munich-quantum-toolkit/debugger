@@ -121,6 +121,19 @@ TEST(LineEditorTest, CtrlDOnNonEmptyBufferIsIgnored) {
   EXPECT_EQ(readLineWith("hi\x04\n"), "hi");
 }
 
+TEST(LineEditorTest, CtrlCReturnsNullopt) {
+  // Trailing "run\n" distinguishes Ctrl+C from stream EOF, as for Ctrl+D.
+  std::stringstream input("\x03run\n");
+  std::stringstream output;
+  LineEditor editor{input, output, DEFAULT_PROMPT};
+  EXPECT_EQ(editor.readLine(), std::nullopt);
+  EXPECT_EQ(editor.readLine(), "run");
+}
+
+TEST(LineEditorTest, CtrlCOnNonEmptyBufferReturnsNullopt) {
+  EXPECT_EQ(readLineWith("hi\x03\n"), std::nullopt);
+}
+
 TEST(LineEditorTest, CtrlUClearsTheLine) {
   EXPECT_EQ(readLineWith("abc\x15xyz\n"), "xyz");
 }

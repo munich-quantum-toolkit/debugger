@@ -30,6 +30,7 @@ namespace mqt::debugger {
 
 namespace {
 
+constexpr unsigned char CTRL_C = 0x03;
 constexpr unsigned char CTRL_D = 0x04;
 constexpr unsigned char CTRL_U = 0x15;
 constexpr unsigned char BACKSPACE_DEL = 0x7f;
@@ -366,9 +367,10 @@ std::optional<std::string> LineEditor::readLine() {
       continue;
     }
 
-    // Ctrl+D on an empty line closes the reader (shell EOF convention).
-    // Ctrl+D on a non-empty line is a no-op.
-    if (c == CTRL_D && state.buffer.empty()) {
+    // Ctrl+C, or Ctrl+D on an empty line (shell EOF convention), closes the
+    // reader. The caller can then exit through its normal path and restore
+    // the terminal. Ctrl+D on a non-empty line is a no-op.
+    if (c == CTRL_C || (c == CTRL_D && state.buffer.empty())) {
       output << '\n';
       output.flush();
       return std::nullopt;
@@ -392,7 +394,7 @@ std::optional<std::string> LineEditor::readLine() {
       continue;
     }
 
-    // Silently drop any other control byte (Tab, Ctrl+C, ...).
+    // Silently drop any other control byte (Tab, Ctrl+Z, ...).
     if (c < SPACE) {
       continue;
     }

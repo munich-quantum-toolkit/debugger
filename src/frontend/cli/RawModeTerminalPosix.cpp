@@ -52,7 +52,10 @@ RawModeTerminal::RawModeTerminal() : impl(std::make_unique<Impl>()) {
   // ECHO   off: the kernel no longer echoes typed bytes; `LineEditor` redraws
   //             the line itself, giving it full control over the visible
   //             cursor position.
-  raw.c_lflag &= ~static_cast<tcflag_t>(ICANON | ECHO);
+  // ISIG   off: Ctrl+C and Ctrl+Z reach `LineEditor` as bytes instead of
+  //             raising signals that would end or suspend the program without
+  //             restoring the terminal.
+  raw.c_lflag &= ~static_cast<tcflag_t>(ICANON | ECHO | ISIG);
   // With ICANON off, VMIN/VTIME control how `read` blocks:
   //   VMIN = 1, VTIME = 0 -> return as soon as at least one byte is available,
   //                          no idle-time timeout.

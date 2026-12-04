@@ -32,7 +32,8 @@ namespace mqt::debugger {
  * real terminal (in raw mode) or by in-memory buffers used from tests.
  * It parses the common CSI escape sequences (`Left`, `Right`, `Ctrl+Left`,
  * `Ctrl+Right`, `Home`, `End`, `Delete`, `Up`, `Down`) and handles `Backspace`,
- * `Ctrl+U`, and `Ctrl+D` (on an empty line, end of input).
+ * `Ctrl+U`, `Ctrl+D` (on an empty line, end of input), and `Ctrl+C` (end of
+ * input).
  * Other CSI sequences, such as function keys, can be bound to commands with
  * `bindKey`.
  * An in-memory history is available via `Up`/`Down` after entries are added
@@ -63,7 +64,8 @@ public:
   /**
    * @brief Read one line from the input stream, echoing the prompt first.
    * @return The line entered by the user, without a trailing newline, or
-   * `std::nullopt` if end of input was reached before any newline. An engaged
+   * `std::nullopt` if end of input was reached before any newline, or if the
+   * user pressed `Ctrl+C`, or `Ctrl+D` on an empty buffer. An engaged
    * optional holding an empty string means the user pressed Enter on an empty
    * buffer.
    */
