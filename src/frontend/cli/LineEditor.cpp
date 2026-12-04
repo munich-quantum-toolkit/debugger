@@ -340,6 +340,12 @@ std::optional<std::string> LineEditor::readLine() {
   ReadLineState state;
   lastBound = false;
 
+  // Move the cursor past the edited line before returning from `readLine`.
+  const auto endLine = [this] {
+    output << '\n';
+    output.flush();
+  };
+
   while (true) {
     const int rawByte = input.get();
     if (rawByte == EOF) {
@@ -356,8 +362,7 @@ std::optional<std::string> LineEditor::readLine() {
 
     // Enter (CR or LF alone) submits the current buffer.
     if (c == LF || c == CR) {
-      output << '\n';
-      output.flush();
+      endLine();
       return state.buffer;
     }
 
@@ -371,8 +376,7 @@ std::optional<std::string> LineEditor::readLine() {
     // reader. The caller can then exit through its normal path and restore
     // the terminal. Ctrl+D on a non-empty line is a no-op.
     if (c == CTRL_C || (c == CTRL_D && state.buffer.empty())) {
-      output << '\n';
-      output.flush();
+      endLine();
       return std::nullopt;
     }
 
@@ -387,8 +391,7 @@ std::optional<std::string> LineEditor::readLine() {
       handleEscape(state);
       if (state.submitted) {
         lastBound = true;
-        output << '\n';
-        output.flush();
+        endLine();
         return state.buffer;
       }
       continue;
