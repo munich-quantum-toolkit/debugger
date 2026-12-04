@@ -105,8 +105,8 @@ private:
 
   /**
    * @brief Print the source code with line numbers, breakpoint markers, the
-   * current-instruction highlight, and dimming of the lines that are not
-   * data-dependencies of the inspected instruction.
+   * current-instruction highlight, and a highlight of the lines that are data
+   * dependencies of the inspected instruction.
    *
    * @param state The simulation state.
    * @param inspecting The instruction being inspected, or `std::nullopt` if
