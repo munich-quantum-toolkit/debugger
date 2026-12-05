@@ -74,7 +74,7 @@ downloaded and installed.
 Verify the installation:
 
 ```console
-python -c "import mqt.debugger; print(mqt.debugger.__version__)"
+python -c "from importlib.metadata import version; print(version('mqt.debugger'))"
 ```
 
 This prints the installed package version.
