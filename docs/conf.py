@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from importlib import metadata
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -173,7 +174,12 @@ def build_cpp_api(app: Sphinx) -> None:
     source = Path(app.srcdir)
     xml = breathe_projects[breathe_default_project]
     (source / xml).parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([doxygen, "Doxyfile"], cwd=source, check=True)  # ruff: ignore[subprocess-without-shell-equals-true]
+    subprocess.run([doxygen, "Doxyfile"], cwd=source, check=True)
+    subprocess.run(
+        [sys.executable, "-m", "breathe.apidoc", "-o", "api/cpp", "-m", "-f", "-g", "namespace", xml],
+        cwd=source,
+        check=True,
+    )
 
 
 def setup(app: Sphinx) -> None:
