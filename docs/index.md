@@ -68,6 +68,7 @@ support
 :maxdepth: 6
 
 library/Library
+api/cpp/namespacelist
 ```
 
 ## Contributors and Supporters
