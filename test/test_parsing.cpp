@@ -21,7 +21,10 @@
 #include <cstddef>
 #include <gtest/gtest.h>
 #include <memory>
+#include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace mqt::debugger::test {
 namespace {
@@ -177,6 +180,91 @@ TEST_F(ParsingTest, BadFunctionCall) {
   const std::string input2 =
       "gate my_gate q0, q1 { h q0; h q1 } qreg q[3]; my_gate q[0], q[1], q[2];";
   ASSERT_THROW(preprocessCode(input2, output), ParsingError);
+}
+
+/**
+ * @brief Check one valid classic condition expression.
+ * @param input The expression to parse.
+ * @param registerName The expected register name.
+ * @param bitIndex The expected bit index, if any.
+ * @param expectedValue The expected comparison value.
+ * @param kind The expected comparison kind.
+ */
+void expectClassicCondition(const std::string& input,
+                            const std::string& registerName,
+                            const std::optional<size_t> bitIndex,
+                            const size_t expectedValue,
+                            const qc::ComparisonKind kind) {
+  const auto condition = parseClassicConditionExpression(input);
+  ASSERT_TRUE(condition.has_value()) << input;
+  EXPECT_EQ(condition->registerName, registerName) << input;
+  EXPECT_EQ(condition->bitIndex, bitIndex) << input;
+  EXPECT_EQ(condition->expectedValue, expectedValue) << input;
+  EXPECT_EQ(condition->kind, kind) << input;
+}
+
+/**
+ * @test Test each comparator in a classic condition expression.
+ */
+TEST_F(ParsingTest, ClassicConditionComparators) {
+  const std::vector<std::pair<std::string, qc::ComparisonKind>> cases{
+      {"c == 1", qc::Eq},  {"c != 1", qc::Neq}, {"c < 1", qc::Lt},
+      {"c <= 1", qc::Leq}, {"c > 1", qc::Gt},   {"c >= 1", qc::Geq},
+  };
+  for (const auto& [input, kind] : cases) {
+    expectClassicCondition(input, "c", std::nullopt, 1, kind);
+  }
+}
+
+/**
+ * @test Test indexed, bare, parenthesized, and spaced classic conditions.
+ *
+ * A bare register or bit means an implicit comparison against zero with
+ * `!=`. The leading parenthesis form matches the text passed by
+ * `parseClassicConditionFromCode`.
+ */
+TEST_F(ParsingTest, ClassicConditionForms) {
+  expectClassicCondition("c[0] == 1", "c", 0, 1, qc::Eq);
+  expectClassicCondition("c", "c", std::nullopt, 0, qc::Neq);
+  expectClassicCondition("c[0]", "c", 0, 0, qc::Neq);
+  expectClassicCondition("(c == 1", "c", std::nullopt, 1, qc::Eq);
+  expectClassicCondition("(c", "c", std::nullopt, 0, qc::Neq);
+  expectClassicCondition("  c [ 0 ]  ==  1  ", "c", 0, 1, qc::Eq);
+}
+
+/**
+ * @test Test malformed classic condition expressions.
+ */
+TEST_F(ParsingTest, ClassicConditionInvalid) {
+  const std::vector<std::string> cases{
+      "",
+      "   ",
+      "== 1",
+      "c ==",
+      "c == x",
+      "c == 1x",
+      "c[ == 1",
+      "c[0]] == 1",
+      "c[] == 1",
+      "c[x] == 1",
+      "c[0]x == 1",
+      "c == 999999999999999999999999999999999999999",
+      "c[999999999999999999999999999999999999999] == 1",
+  };
+  for (const auto& input : cases) {
+    EXPECT_FALSE(parseClassicConditionExpression(input).has_value()) << input;
+  }
+}
+
+/**
+ * @test Document register names that the parser still accepts.
+ *
+ * Issue #468 tracks stricter register reference validation. Flip these
+ * cases to expect `std::nullopt` when that validation lands.
+ */
+TEST_F(ParsingTest, ClassicConditionPermissiveRegisterNames) {
+  expectClassicCondition("c2] == 1", "c2]", std::nullopt, 1, qc::Eq);
+  expectClassicCondition("@# == 1", "@#", std::nullopt, 1, qc::Eq);
 }
 
 } // namespace
