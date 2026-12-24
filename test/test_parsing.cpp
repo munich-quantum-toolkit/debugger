@@ -17,6 +17,7 @@
 #include "common/parsing/AssertionParsing.hpp"
 #include "common/parsing/CodePreprocessing.hpp"
 #include "common/parsing/ParsingError.hpp"
+#include "ir/operations/IfElseOperation.hpp"
 
 #include <cstddef>
 #include <gtest/gtest.h>
