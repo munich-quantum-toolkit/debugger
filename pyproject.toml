@@ -84,7 +84,7 @@ mqt-debugger-check = "mqt.debugger.check.runtime_check:main"
 dev = [
   { include-group = "build" },
   { include-group = "test" },
-  "mqt-nox~=1.0.2",
+  "mqt-nox~=1.1.0",
 ]
 test = [
   "numpy>=2.1",
@@ -192,7 +192,8 @@ mqt-debugger = { workspace = true }
 build = "cp3*"
 skip = [ "*-musllinux_*", "cp314t-*" ]
 archs = "auto64"
-build-frontend = "uv"
+build-frontend = { name = "uv", args = [ "--no-build-isolation-package", "mqt-debugger" ] }
+before-build = 'uv pip install --project "{package}" --group build'
 test-command = 'python -c "from mqt import debugger"'
 
 [tool.cibuildwheel.linux]
